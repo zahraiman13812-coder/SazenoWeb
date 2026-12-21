@@ -9,7 +9,7 @@ export async function generateMetadata() {
     title: s.title,
     description: s.intro,
     alternates: { canonical: "/" },
-    openGraph: { images: ["/space.webp"], locale: "fa_IR" },
+    openGraph: { images: ["/glass.webp"], locale: "fa_IR" },
   };
 }
 export default async function Page() {
