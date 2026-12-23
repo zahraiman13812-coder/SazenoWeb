@@ -1,4 +1,5 @@
 "use client";
+import Editor from "./editor";
 import Chart from "./chart";
 import { useState, useEffect } from "react";
 import { sections } from "../../lib/defaults.mjs";
@@ -99,6 +100,7 @@ export default function Admin({ payload }) {
     "درخواست‌ها",
     "تنظیمات سایت",
     "رمز عبور",
+    "مقالات",
   ];
   function go(i) {
     setTab(i);
@@ -231,6 +233,7 @@ export default function Admin({ payload }) {
         ))}
       </div>
       <h2>{labels[tab]}</h2>
+      {tab === 7 && <Editor items={items} busy={busy} run={run} />}
       {error && <p role="alert">{error}</p>}
       {tab === 0 && (
         <>

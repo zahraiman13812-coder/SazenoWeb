@@ -1,3 +1,4 @@
+import { listArticles } from "../lib/journal.mjs";
 import { content } from "../lib/db.mjs";
 import Home from "./home";
 import { cache } from "react";
@@ -28,7 +29,7 @@ export default async function Page() {
           }),
         }}
       />
-      <Home {...data} />
+      <Home {...data} posts={await listArticles(3)} />
     </>
   );
 }

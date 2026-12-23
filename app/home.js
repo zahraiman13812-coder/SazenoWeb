@@ -1,4 +1,5 @@
 "use client";
+import { Cards } from "./blog/journal";
 import { Process, Threads, Inquiry } from "./studio";
 import { Showroom, Field, Glow } from "./effects";
 import SpotlightCard from "./SpotlightCard";
@@ -113,7 +114,7 @@ function ProjectForm({ types, preview }) {
     </form>
   );
 }
-export default function Home({ items, settings: s, preview }) {
+export default function Home({ items, settings: s, posts = [], preview }) {
   const [open, menu] = useState(false),
     [active, mark] = useState("top"),
     [cat, choose] = useState("همه");
@@ -176,6 +177,7 @@ export default function Home({ items, settings: s, preview }) {
             <img className="logo" src="/logo.webp" alt="SazenoWeb" />
           </a>
           <nav className={open ? "show" : ""}>
+            {posts.length > 0 && <a href="/blog">مقالات</a>}
             {links.map(([id, label]) => (
               <a
                 aria-current={active === id ? "location" : undefined}
@@ -236,7 +238,11 @@ export default function Home({ items, settings: s, preview }) {
             <Mouse size={21} />
           </a>
         </section>
-        <div className="passage"><a href="#works">رفتن به نمونه‌کارها <ArrowLeft size={17}/></a></div>
+        <div className="passage">
+          <a href="#works">
+            رفتن به نمونه‌کارها <ArrowLeft size={17} />
+          </a>
+        </div>
         <div className="belowAtrium">
           <section className="wrap block" id="works">
             <div className="row">
@@ -351,6 +357,17 @@ export default function Home({ items, settings: s, preview }) {
             </div>
           </section>
           <Process />
+          {posts.length > 0 && (
+            <section className="wrap block magazine" id="articles">
+              <div className="row">
+                <h2>تازه‌ترین مقاله‌ها</h2>
+                <a className="textlink" href="/blog">
+                  همهٔ مقاله‌ها <ArrowLeft size={17} />
+                </a>
+              </div>
+              <Cards posts={posts} />
+            </section>
+          )}
           <section className="wrap block split" id="faq">
             <div>
               <small>پیش از همکاری</small>

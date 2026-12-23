@@ -64,3 +64,23 @@ test("Local 3D corridor has complete geometry and a matching probe atlas", () =>
   assert.equal(probes.length, 5 * 3 * 35 * 4);
   assert.ok(probes.every(Number.isFinite) && probes.some((x) => x > 0));
 });
+import { article } from "../lib/validation.mjs";
+import { examples, articlePath, blocks } from "../lib/articles.mjs";
+test("Draft and publication rules", () => {
+  for (const a of examples) article.parse(a);
+  const a = examples[0];
+  for (const change of [
+    { slug: "../x" },
+    { body: "" },
+    { summary: " " },
+    { image: "javascript:bad" },
+    { image: "https://example.org/image.jpg", alt: "" },
+  ])
+    assert.equal(article.safeParse({ ...a, ...change }).success, false);
+  article.parse({ ...a, published: false, body: "", summary: "" });
+  assert.equal(articlePath(a), "/blog/101-website-brief");
+  assert.deepEqual(
+    blocks("## الف\n- ب\n- پ\nت").map((x) => x.type),
+    ["heading", "list", "text"],
+  );
+});

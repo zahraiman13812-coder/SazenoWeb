@@ -1,6 +1,7 @@
 import { query } from "../../lib/db.mjs";
 import { session, digest } from "../../lib/auth.mjs";
-import { site, item, message, note } from "../../lib/validation.mjs";
+import { minutes } from "../../lib/articles.mjs";
+import { article, site, item, message, note } from "../../lib/validation.mjs";
 import { cookies } from "next/headers";
 import { randomUUID, randomBytes } from "node:crypto";
 import { compare, hash } from "bcryptjs";
@@ -130,13 +131,33 @@ export async function POST(r) {
           site.parse(data),
         ]);
         break;
+      case "article": {
+        const result = article.safeParse(data);
+        if (!result.success)
+          return err("عنوان، نشانی، خلاصه، متن و توضیح تصویر را بررسی کنید.");
+        const now = new Date().toISOString();
+        const value = {
+          ...result.data,
+          minutes: minutes(result.data.body),
+          updatedAt: now,
+          publishedAt: result.data.published ? now : null,
+        };
+        if (id != null) {
+          const saved = await query(
+            `UPDATE sz_item SET data=$1::jsonb || jsonb_build_object('publishedAt',coalesce(data->>'publishedAt',$1::jsonb->>'publishedAt')) WHERE id=$2 AND data->>'kind'='مقاله' RETURNING id`,
+            [value, z.int().positive().parse(id)],
+          );
+          if (!saved.rowCount) return err("مقاله پیدا نشد.", 404);
+        } else await query("INSERT INTO sz_item(data) VALUES($1)", [value]);
+        break;
+      }
       case "save": {
         const value = item.parse(data);
         if (id)
-          await query("update sz_item set data=$1 where id=$2", [
-            value,
-            z.int().positive().parse(id),
-          ]);
+          await query(
+            "update sz_item set data=$1 where id=$2 and data->>'kind'<>'مقاله'",
+            [value, z.int().positive().parse(id)],
+          );
         else await query("insert into sz_item(data) values($1)", [value]);
         break;
       }
